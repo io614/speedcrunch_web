@@ -80,4 +80,4 @@ The production build uses relative asset paths. Serve the contents of `dist/` ov
 
 For GitHub Pages, choose **Settings → Pages → Source → GitHub Actions**. The [deployment workflow](.github/workflows/pages.yml) runs tests, builds and deploys on pushes to `main`. There are no API keys or backend services.
 
-Icons come from [Lucide](https://lucide.dev/). [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) are bundled via Fontsource.
+Icons come from [Lucide](https://lucide.dev/). [Inter](https://rsms.me/inter/), [Newsreader](https://github.com/productiontype/Newsreader) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) are bundled via Fontsource.

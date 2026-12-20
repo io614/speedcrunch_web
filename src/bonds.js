@@ -67,62 +67,52 @@ function priceChart() {
       { length: steps + 1 },
       (_, i) => scenario(result, span * ((2 * i) / steps - 1)).price,
     )
+    // Choose evenly spaced, rounded price ticks independently of the hover values.
     const delta = prices[0] - prices[steps]
-    const digits = Math.min(8, Math.max(1, Math.ceil(-Math.log10(delta / 10))))
+    const roughStep = delta / (h > 290 ? 6 : 4)
+    const scale = 10 ** Math.floor(Math.log10(roughStep))
+    const interval = ([1, 2, 2.5, 5].find((n) => n * scale >= roughStep) ?? 10) * scale
+    const high = prices[0] + delta * 0.07
+    const low = prices[steps] - delta * 0.07
+    const digits = Math.max(0, -Math.floor(Math.log10(interval))) + (interval === 2.5 * scale ? 1 : 0)
     const tickLabel = (n) =>
       Math.abs(n) > 100000 || delta < 1e-6 ? n.toExponential(2) : number(n, digits)
-    const high = prices[0] + delta * 0.06,
-      low = prices[steps] - delta * 0.06
-    left = Math.max(42, tickLabel(high).length * 7 + 14)
-    right = w - 24
-    top = 14
-    bottom = h - 32
+    left = Math.max(34, tickLabel(high).length * 7 + 17)
+    right = w - 25
+    top = 10
+    bottom = h - 31
     y = (price) => top + ((high - price) / (high - low)) * (bottom - top)
     const path = prices
       .map((price, i) => (i ? 'L' : 'M') + (left + (i / steps) * (right - left)) + ' ' + y(price))
       .join(' ')
     let grid = ''
-    for (let i = 0; i <= 4; i++) {
-      const yy = top + (i / 4) * (bottom - top)
-      grid +=
-        '<line x1="' +
-        left +
-        '" x2="' +
-        right +
-        '" y1="' +
-        yy +
-        '" y2="' +
-        yy +
-        '"/><text x="' +
-        (left - 12) +
-        '" y="' +
-        (yy + 4) +
-        '" text-anchor="end">' +
-        tickLabel(high - (i / 4) * (high - low)) +
-        '</text>'
+    const firstTick = Math.ceil(low / interval)
+    for (let i = 0; i < 10; i++) {
+      const price = (firstTick + i) * interval
+      if (price > high) break
+      const yy = y(price)
+      grid += `<line x1="${left}" x2="${right}" y1="${yy}" y2="${yy}"/>
+        <text x="${left - 12}" y="${yy + 4}" text-anchor="end">${tickLabel(price)}</text>`
     }
-    const ticks = w < 470 ? 2 : 4
+    const ticks = w < 470 ? 2 : w < 675 ? 4 : 8
     for (let i = 0; i <= ticks; i++) {
       const xx = left + (i / ticks) * (right - left)
-      grid +=
-        '<text x="' +
-        xx +
-        '" y="' +
-        (bottom + 25) +
-        '" text-anchor="middle">' +
-        pct(result.rate + (span * ((2 * i) / ticks - 1)) / 10000, 2) +
-        '</text>'
+      const yieldTick = result.rate + (span * ((2 * i) / ticks - 1)) / 10000
+      grid += `<text x="${xx}" y="${bottom + 24}" text-anchor="middle">${pct(yieldTick, 2)}</text>`
     }
     // SVG markup contains only locally computed numeric coordinates and tick values.
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h)
     svg.innerHTML = `<defs>
-    <linearGradient id="stroke"><stop stop-color="var(--blue)"/><stop offset=".55" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient>
-    <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".015"/></linearGradient></defs>
+      <linearGradient id="price-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop stop-color="var(--chart)" stop-opacity=".16"/>
+        <stop offset="1" stop-color="var(--chart)" stop-opacity=".008"/>
+      </linearGradient>
+    </defs>
     <g class="axes">${grid}</g>
-    <path fill="url(#fill)" d="${path} L${right} ${bottom} L${left} ${bottom}Z"/>
-    <path fill="none" stroke="url(#stroke)" stroke-width="2.6" stroke-linecap="round" d="${path}"/>
-    <path class="cross" stroke="var(--accent)" opacity=".6" stroke-dasharray="4 4" fill="none"/>
-    <g class="point"><circle r="12" fill="var(--accent)" opacity=".15"/><circle r="5.5" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/></g>`
+    <path fill="url(#price-fill)" d="${path} L${right} ${bottom} L${left} ${bottom}Z"/>
+    <path fill="none" stroke="var(--chart)" stroke-width="2.4" stroke-linecap="round" d="${path}"/>
+    <path class="cross" stroke="var(--chart)" opacity=".55" stroke-dasharray="3 4" fill="none"/>
+    <g class="point"><circle r="12" fill="var(--chart)" opacity=".12"/><circle r="5.75" fill="var(--chart)" stroke="var(--panel)" stroke-width="2.25"/></g>`
     area.setAttribute('aria-valuemin', -span)
     area.setAttribute('aria-valuemax', span)
     inspect(0)
@@ -137,7 +127,8 @@ function priceChart() {
     svg.querySelector('.cross').setAttribute('d', 'M' + left + ' ' + yy + 'H' + x + 'V' + bottom)
     label.firstElementChild.textContent = pct(data.rate, 2)
     label.lastElementChild.textContent = number(data.price, 4)
-    label.style.left = Math.max(0, Math.min(area.clientWidth - label.offsetWidth, x + 15)) + 'px'
+    const labelX = x + label.offsetWidth + 15 < area.clientWidth ? x + 15 : x - label.offsetWidth - 15
+    label.style.left = Math.max(0, labelX) + 'px'
     label.style.top = (yy < 55 ? yy + 14 : yy - label.offsetHeight - 8) + 'px'
     area.setAttribute('aria-valuenow', shift)
     area.setAttribute(
@@ -243,7 +234,12 @@ export function initBonds(onStorageError) {
       macaulay: number(v.macaulay, 3) + ' yr',
       convexity: number(v.convexity, 3),
     }
-    for (const [id, text] of Object.entries(values)) $('#' + id).textContent = text
+    for (const [id, text] of Object.entries(values)) {
+      const element = $('#' + id)
+      element.textContent = text
+      // Allow long currency amounts to scale down within their metric column.
+      if (element.tagName === 'STRONG') element.style.setProperty('--characters', text.length)
+    }
     $('#overview').dataset.mode = mode
     for (const b of $$('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === view)
     $('#plot-area').hidden = view !== 'curve'
@@ -329,7 +325,10 @@ export function initBonds(onStorageError) {
     }
   form.oninput = refresh
   form.onsubmit = (e) => e.preventDefault()
-  f.face.onfocus = () => (f.face.value = f.face.value.replaceAll(',', ''))
+  f.face.onfocus = () => {
+    f.face.value = f.face.value.replaceAll(',', '')
+    f.face.select()
+  }
   f.face.onblur = () => {
     if (valuation) f.face.value = input.face.toLocaleString('en-US', { maximumFractionDigits: 2 })
     refresh()

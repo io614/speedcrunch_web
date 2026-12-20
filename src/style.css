@@ -10,27 +10,38 @@
   font-display: swap;
   src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2');
 }
+@font-face {
+  font-family: Newsreader;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2');
+}
 :root {
   color-scheme: dark;
-  --bg: #0c0f14;
-  --panel: #13171f;
-  --well: #0e1219;
-  --line: #292f39;
-  --soft: #222833;
-  --fg: #f1f4fa;
-  --text: #c5cbd6;
-  --muted: #949eaf;
-  --dim: #818c9f;
-  --accent: #48e4d0;
-  --green: #68d9ad;
-  --danger: #ff908d;
-  --key: #242a35;
-  --num: #2d3441;
-  --op: #193338;
-  --eq: #46e2cd;
-  --focus: #338c87;
+  --bg: #101614;
+  --panel: #19221f;
+  --well: #141c19;
+  --line: #303c36;
+  --soft: #25312c;
+  --fg: #f1f3eb;
+  --text: #d3dcd4;
+  --muted: #abbab1;
+  --dim: #96a89e;
+  --accent: #9bdfbf;
+  --green: #84c49f;
+  --danger: #fc9991;
+  --key: #28342e;
+  --num: #333f39;
+  --op: #254539;
+  --eq: #a6e2c2;
+  --on-eq: #0a3529;
+  --focus: #74b696;
   --shadow: #0002;
-  --blue: #82baff;
+  --blue: #eac986;
+  --chart: #81d8ad;
+  --tab: #2a4d40;
+  --serif: Newsreader, Georgia, serif;
+  --radius: 14px;
   --mono: JetBrains, monospace;
   --pad: 24px;
   font:
@@ -42,25 +53,28 @@
 }
 :root.light {
   color-scheme: light;
-  --bg: #f0f3f8;
+  --bg: #f6f6f1;
   --panel: #fff;
-  --well: #f6f9fc;
-  --line: #d8e0e9;
-  --soft: #e6ebf0;
-  --fg: #141d2a;
-  --text: #334153;
-  --muted: #55657b;
-  --dim: #627189;
-  --accent: #007b73;
-  --green: #138960;
-  --danger: #bd4246;
-  --key: #e4ebf3;
-  --num: #f3f6f9;
-  --op: #d2efeb;
-  --eq: #38d6c2;
-  --focus: #008c84;
-  --shadow: #2743660d;
-  --blue: #1456b0;
+  --well: #fafbf8;
+  --line: #dfe3da;
+  --soft: #eff2ec;
+  --fg: #172d25;
+  --text: #374940;
+  --muted: #5f7068;
+  --dim: #66766f;
+  --accent: #135d48;
+  --green: #438461;
+  --danger: #ac443a;
+  --key: #eef2ed;
+  --num: #f8f9f6;
+  --op: #e3f0e7;
+  --eq: #124f3e;
+  --on-eq: #fff;
+  --focus: #477c67;
+  --shadow: #1f38250a;
+  --blue: #946021;
+  --chart: #197459;
+  --tab: #fff;
 }
 * {
   box-sizing: border-box;
@@ -212,8 +226,8 @@ main.wrap {
   min-height: 0;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 17px;
-  box-shadow: 0 8px 36px var(--shadow);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 5px var(--shadow);
   overflow: hidden;
 }
 .tape-head {
@@ -508,7 +522,7 @@ option {
   font-size: 19px;
 }
 #numbers .equals {
-  color: #082822;
+  color: var(--on-eq);
   background: var(--eq);
   font-size: 26px;
 }
@@ -738,7 +752,7 @@ dialog {
   padding: 24px;
 }
 dialog::backdrop {
-  background: #04070caa;
+  background: #081b16a6;
   backdrop-filter: blur(4px);
 }
 dialog h2 {

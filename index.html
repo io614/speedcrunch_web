@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c0f14" />
+    <meta name="theme-color" content="#f6f6f1" />
     <meta
       name="description"
       content="Price fixed-rate bonds, solve yields, explore rate scenarios and calculate duration, DV01 and convexity."
@@ -15,7 +15,7 @@
   <body>
     <header>
       <div class="wrap">
-        <h1><img src="./bolt.svg" width="35" height="35" alt="" />SpeedCrunch</h1>
+        <h1><img src="./bolt.svg" width="32" height="32" alt="" />SpeedCrunch</h1>
         <div id="workspaces" role="group" aria-label="Workspace">
           <button data-space="bonds"><i data-lucide="landmark"></i>Fixed income</button>
           <button data-space="calculator"><i data-lucide="calculator"></i>Calculator</button>
@@ -44,7 +44,7 @@
       <div class="bond-title">
         <h2>Bond calculator</h2>
         <div class="bond-actions">
-          <button id="restore-bond" title="Reset to example bond">
+          <button id="restore-bond" aria-label="Reset" title="Reset to example bond">
             <i data-lucide="rotate-ccw"></i>Reset
           </button>
           <button id="download-bond"><i data-lucide="download"></i>Export CSV</button>
@@ -252,20 +252,18 @@
                   <circle cx="1" cy="1" r="1" fill="currentColor" opacity=".38" />
                 </pattern>
                 <linearGradient id="wave">
-                  <stop stop-color="#268cff" stop-opacity="0" />
-                  <stop offset=".22" stop-color="#289bff" />
-                  <stop offset=".5" stop-color="#32e1ea" />
-                  <stop offset=".76" stop-color="#36eed1" />
-                  <stop offset="1" stop-color="#36eed1" stop-opacity="0" />
+                  <stop stop-color="var(--chart)" stop-opacity="0" />
+                  <stop offset=".22" stop-color="var(--chart)" />
+                  <stop offset=".5" stop-color="var(--chart)" />
+                  <stop offset=".76" stop-color="var(--chart)" />
+                  <stop offset="1" stop-color="var(--chart)" stop-opacity="0" />
                 </linearGradient>
                 <linearGradient id="shade" x1="0" x2="0" y1="0" y2="1">
-                  <stop stop-color="#25e7d1" stop-opacity=".23" />
-                  <stop offset=".5" stop-color="#24b8df" stop-opacity=".04" />
-                  <stop offset="1" stop-color="#268cff" stop-opacity=".19" />
+                  <stop stop-color="var(--chart)" stop-opacity=".23" />
+                  <stop offset=".5" stop-color="var(--chart)" stop-opacity=".04" />
+                  <stop offset="1" stop-color="var(--chart)" stop-opacity=".19" />
                 </linearGradient>
-                <filter id="glow" x="-50%" y="-100%" width="200%" height="300%">
-                  <feGaussianBlur stdDeviation="4" />
-                </filter>
+
                 <path
                   id="curve"
                   d="M0 69 C50 69 54 39 86 39 S124 106 157 106 S207 19 244 19 S289 88 323 88 S365 64 400 64"
@@ -274,19 +272,12 @@
               <rect width="400" height="128" fill="url(#dots)" />
               <path d="M0 65H400M201 0V128" stroke="currentColor" stroke-width="1" opacity=".32" />
               <use href="#curve" fill="url(#shade)" />
-              <use
-                href="#curve"
-                stroke="url(#wave)"
-                filter="url(#glow)"
-                stroke-width="3"
-                opacity=".65"
-              />
               <use href="#curve" stroke="url(#wave)" stroke-width="2.25" />
-              <g fill="#2aabff">
+              <g fill="var(--chart)">
                 <circle cx="157" cy="106" r="10" opacity=".19" />
                 <circle cx="157" cy="106" r="4" />
               </g>
-              <g fill="#34ebd6">
+              <g fill="var(--chart)">
                 <circle cx="244" cy="19" r="10" opacity=".19" />
                 <circle cx="244" cy="19" r="4" />
               </g>

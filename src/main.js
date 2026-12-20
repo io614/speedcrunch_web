@@ -34,7 +34,7 @@ const defaults = {
   angle: 'deg',
   digits: 16,
   format: 'decimal',
-  theme: 'dark',
+  theme: 'light',
   keypad: false,
   live: true,
   autocomplete: true,
@@ -540,7 +540,10 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('aside,#open-library')) closeLibrary()
 })
 function applySettings() {
-  document.documentElement.classList.toggle('light', prefs.theme === 'light')
+  const light = prefs.theme === 'light'
+  document.documentElement.classList.toggle('light', light)
+  $('meta[name="theme-color"]').content = light ? '#f6f6f1' : '#101614'
+  $('#theme').title = light ? 'Use dark theme' : 'Use light theme'
   $$('[data-angle]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.angle === prefs.angle))
   $('#format').value = prefs.format
   $('#format-label').textContent = $('#format').selectedOptions[0].textContent

@@ -1,23 +1,17 @@
-:root {
-  --bg: #0a0e14;
-  --panel: #121821;
-  --soft: #212a36;
-  --line: #27313f;
-  --well: #0c121b;
-  --muted: #9aa8ba;
-  --accent: #4de2c4;
-  --radius: 15px;
-}
 header {
-  background: color-mix(in srgb, var(--panel) 30%, var(--bg));
+  background: var(--panel);
+  border-color: var(--line);
 }
 header .wrap {
   height: 70px;
   justify-content: flex-start;
-  gap: 48px;
+  gap: 56px;
 }
 header h1 {
-  font-size: 21px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.85px;
+  gap: 10px;
 }
 header .actions {
   margin-left: auto;
@@ -33,7 +27,7 @@ header .actions {
   border-radius: 0;
   position: relative;
   color: var(--muted);
-  font-weight: 550;
+  font-weight: 520;
 }
 #workspaces button:hover,
 .analysis-tabs button:hover {
@@ -88,18 +82,18 @@ body:not(.bonds) :is(#guide, #assumption) {
 }
 .bond-title {
   justify-content: space-between;
-  margin: 30px 0 22px;
+  margin: 27px 0 21px;
 }
 .bond-title h2 {
-  font-size: 28px;
-  letter-spacing: -1.05px;
-  font-weight: 630;
+  font: 500 42px/1 var(--serif);
+  letter-spacing: -0.035em;
+  padding-top: 0.13em;
 }
 .bond-actions {
   gap: 9px;
 }
 .bond-actions button {
-  height: 37px;
+  height: 39px;
   padding: 0 14px;
   font-size: 13px;
   color: var(--text);
@@ -111,8 +105,9 @@ body:not(.bonds) :is(#guide, #assumption) {
 }
 #download-bond {
   background: var(--eq);
-  color: #04201e;
-  font-weight: 650;
+  color: var(--on-eq);
+  font-weight: 550;
+  box-shadow: 0 1px 3px var(--shadow);
 }
 #download-bond:disabled {
   opacity: 0.5;
@@ -123,12 +118,10 @@ body:not(.bonds) :is(#guide, #assumption) {
 .bond-layout {
   display: grid;
   grid-template-columns: clamp(310px, 27vw, 356px) minmax(0, 1fr);
-  gap: 20px;
-  min-height: clamp(620px, calc(100dvh - 226px), 790px);
+  gap: 22px;
+  min-height: clamp(610px, calc(100dvh - 229px), 760px);
 }
-#fixed .panel {
-  border-radius: var(--radius);
-}
+
 #terms {
   justify-content: space-between;
   gap: 15px;
@@ -137,8 +130,8 @@ body:not(.bonds) :is(#guide, #assumption) {
 #terms h3 {
   gap: 10px;
   font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
+  font-weight: 580;
+  letter-spacing: -0.035em;
   margin-bottom: 3px;
 }
 #terms h3 .lucide {
@@ -154,9 +147,8 @@ body:not(.bonds) :is(#guide, #assumption) {
 .solver div {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border: 1px solid var(--line);
   padding: 4px;
-  background: var(--well);
+  background: var(--soft);
   border-radius: 10px;
   margin-top: 8px;
 }
@@ -167,8 +159,10 @@ body:not(.bonds) :is(#guide, #assumption) {
 }
 .solver button[aria-pressed='true'] {
   color: var(--accent);
-  background: var(--op);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent);
+  background: var(--tab);
+  box-shadow:
+    0 1px 4px #142d221a,
+    0 0 0 1px #142d2208;
 }
 .term-pair {
   display: grid;
@@ -180,10 +174,10 @@ body:not(.bonds) :is(#guide, #assumption) {
 .fieldbox,
 .analysis-tabs select {
   width: 100%;
-  height: 43px;
+  height: 42px;
   border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--well);
+  border-radius: 8px;
+  background-color: var(--panel);
   padding: 0 12px;
   margin-top: 8px;
   color: var(--fg);
@@ -193,7 +187,7 @@ body:not(.bonds) :is(#guide, #assumption) {
 }
 #terms input {
   color: var(--fg);
-  font-size: 15px;
+  font-size: 14px;
   flex: 1;
   font-weight: 500;
   width: 100%;
@@ -226,12 +220,38 @@ body:not(.bonds) :is(#guide, #assumption) {
 #fixed select {
   cursor: pointer;
 }
+@media (min-width: 701px) and (forced-colors: none) {
+  #fixed #terms select,
+  #fixed #range {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23738077' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 16px;
+    background-position: right 9px center;
+    padding-right: 31px;
+  }
+  #fixed #terms .fieldbox select {
+    background-position: right center;
+    padding-right: 20px;
+  }
+  #fixed #range {
+    padding-right: 26px;
+    background-position: right 6px center;
+  }
+}
+
 .fieldbox select {
   border-left: 1px solid var(--line);
   padding-left: 9px;
   color: var(--text);
-  background: none;
+  background-color: transparent;
   font-size: 13px;
+}
+#terms label > select:hover,
+#terms input[type='date']:hover,
+.fieldbox:hover,
+.analysis-tabs select:hover {
+  border-color: color-mix(in srgb, var(--line), var(--muted) 40%);
 }
 #terms label > select:focus,
 #terms input[type='date']:focus,
@@ -241,8 +261,8 @@ body:not(.bonds) :is(#guide, #assumption) {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 #terms .quoted input {
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--fg);
+  font-weight: 520;
 }
 #invalid-terms {
   justify-content: center;
@@ -267,8 +287,8 @@ body:not(.bonds) :is(#guide, #assumption) {
 }
 #fixed .metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.28fr;
-  padding: 25px 0;
+  grid-template-columns: 1fr 1fr 1.34fr;
+  padding: 28px 0;
   align-items: center;
 }
 .metrics > div {
@@ -276,6 +296,7 @@ body:not(.bonds) :is(#guide, #assumption) {
   min-width: 0;
   display: grid;
   gap: 10px;
+  container-type: inline-size;
 }
 .metrics > div + div {
   border-left: 1px solid var(--line);
@@ -286,16 +307,38 @@ body:not(.bonds) :is(#guide, #assumption) {
   color: var(--text);
 }
 .metrics strong {
-  font-size: clamp(21px, 2.2vw, 32px);
+  --max-size: clamp(22px, 2.36vw, 34px);
+  font-size: clamp(15px, calc(168cqi / var(--characters, 10)), var(--max-size));
   line-height: 1.2;
   letter-spacing: -0.045em;
-  font-weight: 580;
+  font-weight: 510;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+#overview {
+  background:
+    url('/engraving.svg') center / 100% 100% no-repeat,
+    linear-gradient(112deg, #103c32, #164e40 65%, #134535);
+  color: #fffef9;
+  border-color: #245643;
+  box-shadow: 0 2px 5px var(--shadow);
+}
+#overview > div + div {
+  border-color: #dae9da36;
+}
+#overview span {
+  color: #e1eee6;
+  font-weight: 450;
+}
+#overview small {
+  color: #bcd4c8;
+}
+#overview b {
+  color: #f1f7ed;
+}
 #overview[data-mode='price'] #clean,
 #overview[data-mode='yield'] #ytm {
-  color: var(--accent);
+  color: #def4b8;
 }
 .metrics small {
   font-size: 12px;
@@ -313,7 +356,7 @@ body:not(.bonds) :is(#guide, #assumption) {
   padding: 22px 0;
 }
 #risk strong {
-  font-size: clamp(17px, 1.6vw, 22px);
+  --max-size: clamp(18px, 1.7vw, 23px);
   letter-spacing: -0.035em;
 }
 #risk span {
@@ -364,30 +407,37 @@ body:not(.bonds) :is(#guide, #assumption) {
 }
 .axes line {
   stroke: var(--line);
-  stroke-dasharray: 4 4;
+  stroke-width: 1;
 }
 .axes text {
   fill: var(--muted);
-  font: 11px var(--mono);
+  font:
+    12px Inter,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 #quote {
   position: absolute;
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--panel);
-  border: 1px solid var(--focus);
-  box-shadow: 0 3px 14px var(--shadow);
+  background: #143d32;
+  color: #eaf4eb;
+  border: 1px solid #c7eaca44;
+  box-shadow: 0 3px 10px #12372914;
   border-radius: 8px;
   padding: 9px 11px;
   pointer-events: none;
-  font: 12px var(--mono);
+  font:
+    500 12px Inter,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 #quote strong {
-  color: var(--accent);
-  font-weight: 600;
+  color: #def4b8;
+  font-weight: 550;
   padding-left: 10px;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid #ffffff42;
 }
 .plot-legend {
   justify-content: space-between;
@@ -405,13 +455,14 @@ body:not(.bonds) :is(#guide, #assumption) {
   content: '';
   width: 17px;
   height: 2px;
-  background: linear-gradient(to right, var(--blue), var(--accent));
+  background: var(--chart);
 }
 #shock-summary {
   font-variant-numeric: tabular-nums;
 }
 .data-scroll {
   flex: 1;
+  contain: size;
   min-height: 0;
   overflow: auto;
   scrollbar-color: var(--line) transparent;
@@ -428,7 +479,7 @@ body:not(.bonds) :is(#guide, #assumption) {
 .data-scroll td,
 .data-scroll th {
   border-bottom: 1px solid var(--soft);
-  padding: 13px 16px;
+  padding: 10px 16px;
 }
 .data-scroll th {
   position: sticky;
@@ -451,6 +502,13 @@ body:not(.bonds) :is(#guide, #assumption) {
 }
 .data-scroll tbody tr:hover {
   background: var(--soft);
+}
+#method h2,
+#preferences h2,
+#shortcuts h2,
+#confirm h2 {
+  font: 500 28px/1.1 var(--serif);
+  letter-spacing: -0.035em;
 }
 #method {
   width: min(520px, 94vw);
@@ -493,7 +551,7 @@ body:not(.bonds) :is(#guide, #assumption) {
     margin: 17px 0;
   }
   .bond-title h2 {
-    font-size: 24px;
+    font-size: 35px;
   }
   #terms {
     gap: 12px;
@@ -518,7 +576,7 @@ body:not(.bonds) :is(#guide, #assumption) {
     padding: 18px 0;
   }
   .bond-layout {
-    min-height: clamp(565px, calc(100dvh - 181px), 635px);
+    min-height: clamp(565px, calc(100dvh - 182px), 635px);
   }
   .analysis-tabs button {
     height: 50px;
@@ -538,7 +596,7 @@ body:not(.bonds) :is(#guide, #assumption) {
     font-size: 11px;
   }
   .metrics strong {
-    font-size: 20px;
+    --max-size: 22px;
   }
   .metrics > div {
     padding: 0 13px;
@@ -574,13 +632,23 @@ body:not(.bonds) :is(#guide, #assumption) {
     grid-column: 1/-1;
   }
   .analytics {
-    grid-template-rows: auto 370px auto;
+    display: contents;
+  }
+  #overview,
+  #invalid-terms {
+    order: -1;
+  }
+  #invalid-terms {
+    min-height: 155px;
+  }
+  .analysis {
+    height: 370px;
   }
   .bond-title {
     margin: 20px 0;
   }
   .bond-title h2 {
-    font-size: 24px;
+    font-size: 35px;
   }
   .analytics,
   .bond-layout {
@@ -609,10 +677,10 @@ body:not(.bonds) :is(#guide, #assumption) {
     justify-content: center;
     gap: 32px;
     margin-top: 4px;
-    height: 43px;
+    height: 42px;
   }
   .bond-title h2 {
-    font-size: 21px;
+    font-size: 29px;
   }
   .bond-actions button {
     font-size: 12px;
@@ -669,7 +737,7 @@ body:not(.bonds) :is(#guide, #assumption) {
     font-size: 11px;
   }
   #fixed .metrics {
-    padding: 16px 0;
+    padding: 18px 0;
     grid-template-columns: 1fr 1fr;
     row-gap: 17px;
   }
@@ -679,9 +747,14 @@ body:not(.bonds) :is(#guide, #assumption) {
   #overview > div:last-child {
     grid-column: 1/-1;
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr minmax(0, auto);
     border: 0;
+    border-top: 1px solid #dae9da36;
+    padding-top: 14px;
     align-items: center;
+  }
+  #overview #amount {
+    font-size: clamp(15px, calc(95cqi / var(--characters, 10)), var(--max-size));
   }
   #overview > div:last-child small {
     grid-column: 1/-1;
@@ -693,8 +766,8 @@ body:not(.bonds) :is(#guide, #assumption) {
   #risk > div:nth-child(3) {
     border: 0;
   }
-  .analytics {
-    grid-template-rows: auto 322px auto;
+  .analysis {
+    height: 322px;
   }
   .analysis-tabs {
     gap: 13px;
@@ -729,7 +802,7 @@ body:not(.bonds) :is(#guide, #assumption) {
 }
 @media (max-width: 380px) {
   .bond-title h2 {
-    font-size: 18px;
+    font-size: 25px;
   }
   .analysis-tabs {
     gap: 8px;
@@ -742,16 +815,10 @@ body:not(.bonds) :is(#guide, #assumption) {
     font-size: 10px;
   }
   .metrics strong {
-    font-size: 18px;
+    --max-size: 20px;
   }
 }
-.data-scroll {
-  contain: size;
-}
-.data-scroll td {
-  padding-top: 10px;
-  padding-bottom: 10px;
-}
+
 #method code {
   color: var(--accent);
 }
@@ -766,9 +833,7 @@ body:not(.bonds) :is(#guide, #assumption) {
   #price-label .fieldbox input {
     font-size: 14px;
   }
-  #overview > div:last-child {
-    grid-template-columns: 1fr minmax(0, auto);
-  }
+
   .metrics b {
     white-space: normal;
     overflow-wrap: anywhere;
