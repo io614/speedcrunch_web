@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#0c0f14" />
     <meta
       name="description"
-      content="A keyboard-first scientific calculator with live results, high precision, units, variables and a searchable math reference."
+      content="Price fixed-rate bonds, solve yields, explore rate scenarios and calculate duration, DV01 and convexity."
     />
-    <title>SpeedCrunch Web · Scientific Calculator</title>
+    <title>SpeedCrunch · Fixed Income</title>
     <link rel="icon" href="./bolt.svg" />
     <script type="module" src="./src/main.js"></script>
   </head>
@@ -16,7 +16,14 @@
     <header>
       <div class="wrap">
         <h1><img src="./bolt.svg" width="35" height="35" alt="" />SpeedCrunch</h1>
+        <div id="workspaces" role="group" aria-label="Workspace">
+          <button data-space="bonds"><i data-lucide="landmark"></i>Fixed income</button>
+          <button data-space="calculator"><i data-lucide="calculator"></i>Calculator</button>
+        </div>
         <div class="actions">
+          <button id="guide" title="Calculation guide" aria-label="Calculation guide">
+            <i data-lucide="circle-help"></i><span>Guide</span>
+          </button>
           <button id="open-library" class="icon" aria-label="Open reference" title="Reference">
             <i data-lucide="book-open"></i>
           </button>
@@ -33,7 +40,203 @@
         </div>
       </div>
     </header>
-    <main class="wrap">
+    <main id="fixed" class="wrap">
+      <div class="bond-title">
+        <h2>Bond calculator</h2>
+        <div class="bond-actions">
+          <button id="restore-bond" title="Reset to example bond">
+            <i data-lucide="rotate-ccw"></i>Reset
+          </button>
+          <button id="download-bond"><i data-lucide="download"></i>Export CSV</button>
+        </div>
+      </div>
+      <div class="bond-layout">
+        <form class="panel" id="terms">
+          <h3><i data-lucide="sliders-horizontal"></i>Bond terms</h3>
+          <div class="solver">
+            <span>Solve for</span>
+            <div role="group" aria-label="Solve for">
+              <button type="button" data-mode="price">Clean price</button>
+              <button type="button" data-mode="yield">Yield</button>
+            </div>
+          </div>
+          <label class="quoted" id="rate-label"
+            >Yield to maturity
+            <span class="fieldbox"
+              ><input
+                type="number"
+                step="any"
+                name="rate"
+                aria-label="Yield to maturity"
+                value="4.25"
+                required
+              />%</span
+            >
+          </label>
+          <label class="quoted" id="price-label" hidden
+            >Clean price
+            <span class="fieldbox"
+              ><input
+                type="number"
+                step="any"
+                name="price"
+                aria-label="Clean price"
+                value="100"
+                required
+              /><span>per 100</span></span
+            >
+          </label>
+          <div class="term-pair">
+            <label
+              >Coupon rate<span class="fieldbox"
+                ><input
+                  type="number"
+                  step="any"
+                  name="coupon"
+                  aria-label="Coupon rate"
+                  value="5.00"
+                  required
+                />%</span
+              ></label
+            >
+            <label
+              >Frequency<select name="frequency">
+                <option value="1">Annual</option>
+                <option value="2" selected>Semiannual</option>
+                <option value="4">Quarterly</option>
+              </select></label
+            >
+          </div>
+          <div>
+            <label for="face">Face value</label>
+            <div class="fieldbox">
+              <input id="face" name="face" inputmode="decimal" value="1,000,000" required />
+              <select name="currency" aria-label="Currency">
+                <option>USD</option>
+                <option>SGD</option>
+                <option>EUR</option>
+                <option>GBP</option>
+                <option>JPY</option>
+                <option>CHF</option>
+                <option>AUD</option>
+                <option>CAD</option>
+                <option>HKD</option>
+                <option>INR</option>
+              </select>
+            </div>
+          </div>
+          <label
+            >Settlement date<input type="date" name="settlement" value="2026-06-15" required
+          /></label>
+          <label>Maturity date<input type="date" name="maturity" value="2036-03-15" required /></label>
+          <label
+            >Day count<select name="basis">
+              <option value="actual">Actual/Actual (ICMA)</option>
+              <option value="us">30/360 US</option>
+              <option value="euro">30E/360 European</option>
+            </select></label
+          >
+        </form>
+        <section id="invalid-terms" class="panel" hidden role="alert">
+          <i data-lucide="circle-alert"></i>
+          <h3>Check the bond terms</h3>
+          <p></p>
+        </section>
+        <section class="analytics" aria-label="Bond analytics">
+          <div class="panel metrics" id="overview" aria-live="polite">
+            <div>
+              <span>Clean price</span><strong id="clean"></strong
+              ><small>Dirty price <b id="dirty"></b></small>
+            </div>
+            <div>
+              <span>Yield to maturity</span><strong id="ytm"></strong
+              ><small>Current yield <b id="current"></b></small>
+            </div>
+            <div>
+              <span>Settlement amount</span><strong id="amount"></strong
+              ><small>Accrued interest <b id="accrued"></b></small>
+            </div>
+          </div>
+          <div class="panel analysis">
+            <div class="analysis-tabs" role="group" aria-label="Analysis">
+              <button data-view="curve">Price vs. yield</button>
+              <button data-view="scenarios">Scenarios</button>
+              <button data-view="flows">Cash flows</button>
+              <select id="range" aria-label="Yield range">
+                <option value="50">±50 bp</option>
+                <option value="100">±100 bp</option>
+                <option value="200" selected>±200 bp</option>
+                <option value="500">±500 bp</option>
+              </select>
+            </div>
+            <div id="plot-area">
+              <div
+                id="price-plot"
+                role="slider"
+                tabindex="0"
+                aria-label="Price at a yield shift in basis points"
+              >
+                <svg id="yield-chart" aria-hidden="true"></svg>
+                <div id="quote"><span></span><strong></strong></div>
+              </div>
+              <div class="plot-legend">
+                <span>Clean price per 100</span><span id="shock-summary"></span>
+              </div>
+            </div>
+            <div id="cash-table" class="data-scroll" tabindex="0" hidden></div>
+            <div id="shock-table" class="data-scroll" tabindex="0" hidden></div>
+          </div>
+          <div class="panel metrics" id="risk">
+            <div>
+              <span title="Estimated value of a one basis point yield movement for this face amount"
+                >DV01</span
+              ><strong id="dv01"></strong>
+            </div>
+            <div><span>Modified duration</span><strong id="modified"></strong></div>
+            <div><span>Macaulay duration</span><strong id="macaulay"></strong></div>
+            <div><span>Convexity</span><strong id="convexity"></strong></div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <dialog id="method">
+      <h2>
+        Calculation guide<button class="icon close" aria-label="Close"><i data-lucide="x"></i></button>
+      </h2>
+      <h3>Bond terms</h3>
+      <p>
+        Choose which value to solve for. Enter annual rates as percentages, e.g. 4.25 for 4.25%. Prices
+        are per 100 of face value. Currency changes the label only. The initial bond is an example.
+      </p>
+      <h3>Pricing</h3>
+      <p>
+        Fixed coupons are paid in arrears with principal repaid at par. Dates roll backward from
+        maturity, preserving month ends. Settlement excludes any payment that day. There are no holiday,
+        ex-coupon, stub or call adjustments.
+      </p>
+      <p>
+        Dirty price discounts future payments at the annual yield compounded at the coupon frequency,
+        including fractional periods. Clean price subtracts accrued interest. Settlement amount includes
+        accrued interest.
+      </p>
+      <p>
+        Open Calculator → Variables to use the current bond in expressions. For example,
+        <code>bondDV01 * 25</code> estimates the loss for a 25 bp rise.
+        <code>spread(bondYield;4%)</code> gives the spread in basis points over 4%.
+      </p>
+      <h3>Interest rate risk</h3>
+      <p>
+        DV01 estimates the loss on the position for a one basis point rise in yield. Macaulay duration is
+        the present-value-weighted time to payment. Modified duration and convexity measure first and
+        second order price sensitivity to yield.
+      </p>
+      <p>
+        Move across the curve or use the arrow keys to reprice at a different yield. Scenarios show the
+        change in settlement value for that shift alone. CSV export includes the inputs, valuation,
+        scenarios and future cash flows.
+      </p>
+    </dialog>
+    <main class="wrap" id="math" hidden>
       <section class="calculator panel" aria-label="Calculator">
         <div class="tape-head">
           <h2><i data-lucide="history"></i>History</h2>
@@ -88,7 +291,8 @@
                 <circle cx="244" cy="19" r="4" />
               </g>
             </svg>
-            <p>Your calculations will appear here</p>
+            <p>Try a finance calculation</p>
+            <div id="quick-examples"></div>
           </div>
           <ol id="entries" aria-live="polite"></ol>
         </div>
@@ -132,7 +336,7 @@
             <i data-lucide="grid-3x3"></i>Keypad<i data-lucide="chevron-down"></i>
           </button>
         </div>
-        <div id="keypad">
+        <div id="keypad" hidden>
           <div id="science"></div>
           <div id="numbers"></div>
         </div>
@@ -160,8 +364,11 @@
     </main>
     <footer class="wrap">
       <span id="saved">Saved locally</span>
-      <button id="precision"></button>
-      <a href="https://github.com/io614/speedcrunch_web" target="_blank" rel="noopener noreferrer"
+      <span id="assumption">Fixed coupons · Redemption at par</span><button id="precision"></button>
+      <a
+        href="https://github.com/io614/speedcrunch_web/tree/finance/fixed-income"
+        target="_blank"
+        rel="noopener noreferrer"
         >GitHub<i data-lucide="arrow-up-right"></i
       ></a>
     </footer>
@@ -183,6 +390,12 @@
         <dt>Copy latest result</dt>
         <dd><kbd class="mod">⌘</kbd> <kbd>Shift</kbd> <kbd>C</kbd></dd>
       </dl>
+      <h3>Finance functions</h3>
+      <p>
+        Enter rates as 5% or 0.05. Bond functions use coupon rate (c), yield (y) or price per 100 (p),
+        years (n) and payments per year (f). They assume settlement on a coupon date. Use Variables for
+        the dated bond’s actual values.
+      </p>
       <h3>Try an expression</h3>
       <div id="examples"></div>
     </dialog>

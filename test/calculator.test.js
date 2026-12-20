@@ -73,6 +73,12 @@ test('catalog entries resolve', () => {
   for (const [sig] of Object.values(functions).flat()) {
     const name = sig.split('(')[0]
     const examples = {
+      ytm: '5%;98;10;2',
+      dv01: '5%;4%;10;2;1000000',
+      pv: '5%;10;1000',
+      fv: '5%;10;1000',
+      pmt: '5%;10;1000',
+      npv: '5%;-100;60;60',
       atanh: '0.5',
       randint: '1;6',
       dot: '{1;2};{1;2}',

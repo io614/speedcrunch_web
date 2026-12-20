@@ -1,8 +1,43 @@
-# SpeedCrunch Web
+# SpeedCrunch Web · Fixed income
 
-[Open the calculator](https://io614.github.io/speedcrunch_web/)
+The `finance/fixed-income` branch opens on a bond calculator. The [public Pages site](https://io614.github.io/speedcrunch_web/) continues to serve the scientific calculator from `main`. To try this version, run `npm ci` and `npm run dev` on this branch.
 
 An independent, browser-based scientific calculator inspired by [SpeedCrunch](https://www.speedcrunch.org/). The interface uses vanilla JavaScript, with [math.js](https://mathjs.org/) in a dedicated Web Worker. The production build consists entirely of static files, including fonts and icons.
+
+## Fixed income
+
+Choose **Clean price** to price a bond from its yield, or **Yield** to solve from a clean quote. Enter annual percentages in the form, e.g. `4.25` for 4.25%. The example is illustrative. No market data is fetched. The currency selector labels the face amount and payments and performs no exchange conversion.
+
+- Move across the chart or use the arrow keys to reprice the bond. Shift + arrow changes yield by 25 basis points. Escape returns to the base.
+- Scenarios show full repricing under a change in yield, holding settlement and promised cash flows fixed. Return is the change divided by the initial dirty value.
+- Cash flows include the coupon, principal and present value of each payment. The CSV includes bond terms, valuation, risk measures, the selected range of scenarios and the payment schedule.
+- Valid inputs are saved locally. Reset restores the example. The calculator keypad starts hidden and can be toggled above the bottom edge.
+
+### Model
+
+The model uses fixed annual coupon rates from 0% to 100% and principal repaid at par. Dates roll back from maturity with end-of-month preservation for regular annual, semiannual or quarterly coupons. It excludes payments on settlement. There are no stub periods, business-day adjustments, ex-coupon rules, amortization or embedded options. The supported maturity is up to 100 years. The yield solver uses bisection from −50% through 500%.
+
+Prices are per 100 of face value. Dirty price discounts payment `i` at `(1 + yield / frequency) ^ (i − elapsed)`, where the first payment has index 1. This uses compound discounting even for the final fractional period. Clean price subtracts the regular coupon multiplied by the elapsed fraction. Actual/Actual uses actual days in the coupon period. The 30/360 options use a regular period of 360 divided by frequency. See [OpenGamma day counts](https://strata.opengamma.io/day_counts/) and the [published PRICE example used in tests](https://support.microsoft.com/en-us/excel/functions/price-function).
+
+The implementation computes Macaulay and modified duration, analytical DV01 on the position and annualized convexity from discounted flows. DV01 is the positive first-order loss for a 1 bp yield rise. See [CFA Institute on yield-based duration](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-duration-measures-and-properties).
+
+### Finance expressions
+
+Switch to **Calculator** and open **Variables** to insert current bond values. Enter rates in expressions as `5%` or `0.05`. Finance routines use JavaScript floating point and return up to 14 significant digits to the expression engine.
+
+| Expression | Meaning |
+| --- | --- |
+| `spread(bondYield;4%)` | Yield spread over 4% in basis points |
+| `bondDV01 * 25` | Estimated loss on the current position for a 25 bp increase |
+| `bondprice(5%;4%;10;2)` | Price per 100 for a 5% coupon, 4% yield, 10 years, two payments a year |
+| `ytm(5%;98;10;2)` | Annual yield as a decimal from a clean price of 98 |
+| `dv01(5%;4%;10;2;1000000)` | DV01 for one million face value |
+| `duration(5%;4%;10;2)` | Macaulay duration. Use the same arguments for `modduration` and `convexity` |
+| `pv(5%;10;1000)` or `fv(5%;10;1000)` | Discount or compound a lump sum |
+| `pmt(5%/12;360;300000)` | End-of-period payment amount on a fully amortizing loan |
+| `npv(8%;-1000;600;600)` | Present value of signed cash flows starting at time zero |
+
+The bond functions assume settlement on a coupon date with a whole number of periods remaining. Frequency defaults to two. For between-coupon dates, use the bond view and its live variables.
 
 ## Using the calculator
 

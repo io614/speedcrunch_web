@@ -1,5 +1,20 @@
 // The signature is also used for completion and insertion.
 export const functions = {
+  'Fixed income': [
+    ['bondprice(c; y; n; f)', 'Price per 100'],
+    ['ytm(c; p; n; f)', 'Yield to maturity'],
+    ['dv01(c; y; n; f; face)', 'Basis point value'],
+    ['modduration(c; y; n; f)', 'Modified duration'],
+    ['duration(c; y; n; f)', 'Macaulay duration'],
+    ['convexity(c; y; n; f)', 'Convexity'],
+    ['spread(a; b)', 'Spread in bp'],
+  ],
+  Finance: [
+    ['pv(r; n; fv)', 'Present value'],
+    ['fv(r; n; pv)', 'Future value'],
+    ['pmt(r; n; loan)', 'Loan payment'],
+    ['npv(r; cf0; …)', 'Net present value'],
+  ],
   Trigonometry: [
     ['sin(x)', 'Sine'],
     ['cos(x)', 'Cosine'],

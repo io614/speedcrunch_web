@@ -1,3 +1,4 @@
+import { finance } from './finance.js'
 import { all, create } from 'mathjs'
 
 const math = create(all, { number: 'BigNumber', precision: 64, relTol: 1e-55, absTol: 1e-60 })
@@ -35,6 +36,7 @@ const forbidden = new Set([
   '__proto__',
 ])
 const aliases = {
+  ...finance,
   ln: math.log,
   log: (x, base) => (base === undefined ? math.log10(x) : math.log(x, base)),
   lg: math.log10,
@@ -174,6 +176,8 @@ export function format(value, { digits = 16, format = 'decimal' } = {}) {
 // Each call gets an isolated scope. A preview can never change a stored definition.
 export function calculate(raw, settings = {}, saved = {}) {
   const scope = builtins(settings.angle)
+  const linked = Object.entries(settings.bond ?? {})
+  for (const [key, number] of linked) scope.set(key, math.bignumber(number.toPrecision(14)))
   const definitions = new Map(Object.entries(saved))
   for (const [name, item] of definitions) {
     if (item.fn) {
@@ -193,6 +197,11 @@ export function calculate(raw, settings = {}, saved = {}) {
     })
   }
   prepareUnits(tree)
+  if (
+    (tree.isAssignmentNode || tree.isFunctionAssignmentNode) &&
+    linked.some(([name]) => name === tree.name)
+  )
+    throw Error('Current bond values are read only. Change them under Fixed income.')
   const value = tree.evaluate(scope)
   if (typeof value === 'function' && !tree.isFunctionAssignmentNode)
     throw Error('Enter a function argument')

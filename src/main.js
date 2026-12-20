@@ -1,4 +1,7 @@
 import './style.css'
+import './bonds.css'
+import { initBonds } from './bonds.js'
+import { Landmark, Calculator, SlidersHorizontal, RotateCcw, CircleHelp, CircleAlert } from 'lucide'
 import {
   createIcons,
   createElement,
@@ -32,12 +35,12 @@ const defaults = {
   digits: 16,
   format: 'decimal',
   theme: 'dark',
-  keypad: true,
+  keypad: false,
   live: true,
   autocomplete: true,
   continue: true,
 }
-const storageKey = 'speedcrunch.web.v1'
+const storageKey = 'speedcrunch.finance.v1'
 let prefs = { ...defaults },
   entries = [],
   definitions = {}
@@ -99,6 +102,12 @@ function iconButton(icon, label, action) {
 }
 createIcons({
   icons: {
+    Landmark,
+    Calculator,
+    SlidersHorizontal,
+    RotateCcw,
+    CircleHelp,
+    CircleAlert,
     ArrowUpRight,
     BookOpen,
     ChevronDown,
@@ -170,7 +179,7 @@ function evaluate(commit) {
   }
   active.onmessage = (e) => finish(e.data)
   active.onerror = () => finish({ error: 'Could not run the calculator. Reload and try again.' })
-  active.postMessage({ raw, settings: prefs, definitions })
+  active.postMessage({ raw, settings: { ...prefs, bond: bondView.variables() }, definitions })
 }
 function showPreview(message = '', error = false) {
   const preview = $('#preview')
@@ -432,10 +441,21 @@ function variables() {
     item.fn ? [item.label, item.fn] : [name, item.label],
   )
 }
+function activeBond() {
+  return Object.entries(bondView.variables()).map(([name, value]) => [
+    name,
+    String(Number(value.toPrecision(10))),
+  ])
+}
 function suggest() {
   const part = input.value.slice(0, input.selectionStart).match(/[a-zA-Z_]\w*$/)?.[0]
   if (!part || part.length < 2 || input.value[input.selectionStart] === '(') return
-  const list = [...variables(), ...Object.values(functions).flat(), ...Object.values(constants).flat()]
+  const list = [
+    ...variables(),
+    ...activeBond(),
+    ...Object.values(functions).flat(),
+    ...Object.values(constants).flat(),
+  ]
   matches = list
     .filter(([name]) => name.toLowerCase().startsWith(part.toLowerCase()) && name !== part)
     .slice(0, 5)
@@ -455,7 +475,7 @@ function renderCatalog() {
       ? functions
       : tab === 'constants'
         ? constants
-        : { 'Saved variables': variables() }
+        : { 'Current bond': activeBond(), 'Saved variables': variables() }
   const query = search.value.trim().toLowerCase()
   $('#search-hint').hidden = !!query
   for (const [name, items] of Object.entries(groups)) {
@@ -469,7 +489,7 @@ function renderCatalog() {
     group.append(heading)
     for (const item of filtered) {
       const b = referenceItem(item, () => useItem(item[0]))
-      if (tab === 'variables' && item[0] !== 'ans') {
+      if (name === 'Saved variables' && item[0] !== 'ans') {
         const row = element('div', undefined, 'variable')
         const key = item[0].split('(')[0]
         row.append(
@@ -547,7 +567,9 @@ for (const id of ['live', 'autocomplete', 'continue'])
 $('#help').onclick = () => $('#shortcuts').showModal()
 $('#settings').onclick = $('#precision').onclick = () => $('#preferences').showModal()
 for (const data of [
-  ['sqrt(3^2 + 4^2)', 'Pythagorean theorem'],
+  ['bondprice(5%;4%;10;2)', 'Price per 100'],
+  ['ytm(5%;98;10;2)', 'Yield as a decimal'],
+  ['dv01(5%;4%;10;2;1000000)', 'Position DV01'],
   ['90 km/h to m/s', 'Unit conversion'],
   ['r = 5', 'Assign a variable'],
   ['f(x) = x^2 + 1', 'Define a function'],
@@ -566,7 +588,7 @@ function confirmClear(reset) {
   const modal = $('#confirm')
   $('#confirm h2').textContent = reset ? 'Reset calculator?' : 'Clear history?'
   $('#confirm p').textContent = reset
-    ? 'This deletes all history, definitions and preferences in this browser.'
+    ? 'This clears calculator history, definitions and preferences. Bond terms are kept.'
     : 'This removes all calculations from history. Saved variables and ans will stay available.'
   $('#accept').textContent = reset ? 'Reset' : 'Clear'
   $('#accept').onclick = () => {
@@ -597,7 +619,7 @@ $('#export').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 document.addEventListener('keydown', (e) => {
-  if ($('dialog[open]')) return
+  if ($('#math').hidden || $('dialog[open]')) return
   if (e.ctrlKey || e.metaKey) {
     if (e.key.toLowerCase() === 'k') {
       e.preventDefault()
@@ -614,7 +636,37 @@ document.addEventListener('keydown', (e) => {
     input.focus()
   }
 })
+const bondView = initBonds(storageUnavailable)
 selectTab(tab)
 renderTape()
 applySettings()
-focusEditor()
+function switchWorkspace(space) {
+  const bonds = space === 'bonds'
+  $('#fixed').hidden = !bonds
+  $('#math').hidden = bonds
+  document.body.classList.toggle('bonds', bonds)
+  for (const b of $$('[data-space]')) b.setAttribute('aria-pressed', b.dataset.space === space)
+  if (bonds) {
+    closeLibrary()
+    bondView.refresh()
+  } else {
+    renderCatalog()
+    changed(false)
+    focusEditor()
+  }
+}
+for (const b of $$('[data-space]')) b.onclick = () => switchWorkspace(b.dataset.space)
+for (const [formula, title] of [
+  ['bondprice(5%;4%;10;2)', 'Bond price'],
+  ['ytm(5%;98;10;2)', 'Yield to maturity'],
+  ['dv01(5%;4%;10;2;1000000)', 'DV01'],
+  ['spread(bondYield;4%)', 'Spread vs. 4%'],
+]) {
+  $('#quick-examples').append(
+    button(title, () => {
+      setInput(formula)
+      input.focus()
+    }),
+  )
+}
+switchWorkspace('bonds')
