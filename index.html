@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0f14" />
+    <meta
+      name="description"
+      content="A keyboard-first scientific calculator with live results, high precision, units, variables and a searchable math reference."
+    />
+    <title>SpeedCrunch Web · Scientific Calculator</title>
+    <link rel="icon" href="./bolt.svg" />
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1><img src="./bolt.svg" width="35" height="35" alt="" />SpeedCrunch</h1>
+        <div class="actions">
+          <button id="open-library" class="icon" aria-label="Open reference" title="Reference">
+            <i data-lucide="book-open"></i>
+          </button>
+          <button id="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">
+            <i data-lucide="keyboard"></i><span>Shortcuts</span>
+          </button>
+          <span class="divider"></span>
+          <button id="theme" class="icon" title="Switch theme" aria-label="Switch theme">
+            <i data-lucide="sun"></i><i data-lucide="moon"></i>
+          </button>
+          <button id="settings" class="icon" title="Settings" aria-label="Settings">
+            <i data-lucide="settings"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="calculator panel" aria-label="Calculator">
+        <div class="tape-head">
+          <h2><i data-lucide="history"></i>History</h2>
+          <button id="clear" title="Clear calculation history">
+            <i data-lucide="trash-2"></i>Clear
+          </button>
+        </div>
+        <div id="tape">
+          <div id="empty">
+            <svg class="graph" viewBox="0 0 400 128" fill="none" aria-hidden="true">
+              <defs>
+                <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse" x="4" y="8">
+                  <circle cx="1" cy="1" r="1" fill="currentColor" opacity=".38" />
+                </pattern>
+                <linearGradient id="wave">
+                  <stop stop-color="#268cff" stop-opacity="0" />
+                  <stop offset=".22" stop-color="#289bff" />
+                  <stop offset=".5" stop-color="#32e1ea" />
+                  <stop offset=".76" stop-color="#36eed1" />
+                  <stop offset="1" stop-color="#36eed1" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="shade" x1="0" x2="0" y1="0" y2="1">
+                  <stop stop-color="#25e7d1" stop-opacity=".23" />
+                  <stop offset=".5" stop-color="#24b8df" stop-opacity=".04" />
+                  <stop offset="1" stop-color="#268cff" stop-opacity=".19" />
+                </linearGradient>
+                <filter id="glow" x="-50%" y="-100%" width="200%" height="300%">
+                  <feGaussianBlur stdDeviation="4" />
+                </filter>
+                <path
+                  id="curve"
+                  d="M0 69 C50 69 54 39 86 39 S124 106 157 106 S207 19 244 19 S289 88 323 88 S365 64 400 64"
+                />
+              </defs>
+              <rect width="400" height="128" fill="url(#dots)" />
+              <path d="M0 65H400M201 0V128" stroke="currentColor" stroke-width="1" opacity=".32" />
+              <use href="#curve" fill="url(#shade)" />
+              <use
+                href="#curve"
+                stroke="url(#wave)"
+                filter="url(#glow)"
+                stroke-width="3"
+                opacity=".65"
+              />
+              <use href="#curve" stroke="url(#wave)" stroke-width="2.25" />
+              <g fill="#2aabff">
+                <circle cx="157" cy="106" r="10" opacity=".19" />
+                <circle cx="157" cy="106" r="4" />
+              </g>
+              <g fill="#34ebd6">
+                <circle cx="244" cy="19" r="10" opacity=".19" />
+                <circle cx="244" cy="19" r="4" />
+              </g>
+            </svg>
+            <p>Your calculations will appear here</p>
+          </div>
+          <ol id="entries" aria-live="polite"></ol>
+        </div>
+        <div class="entry">
+          <div id="suggestions" hidden></div>
+          <div class="field">
+            <i data-lucide="chevron-right"></i>
+            <div class="editor">
+              <pre id="highlight" aria-hidden="true"></pre>
+              <input
+                id="expression"
+                aria-label="Expression"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Type an expression…"
+                enterkeyhint="go"
+              />
+            </div>
+            <button id="submit" title="Calculate (Enter)" aria-label="Calculate">
+              <i data-lucide="corner-down-left"></i>
+            </button>
+          </div>
+          <output id="preview" for="expression" hidden></output>
+        </div>
+        <div class="controls">
+          <div class="angle" role="group" aria-label="Angle unit">
+            <button data-angle="deg">DEG</button><button data-angle="rad">RAD</button>
+          </div>
+          <label class="format">
+            <span id="format-label">Decimal</span><i data-lucide="chevron-down"></i>
+            <select id="format" aria-label="Number format">
+              <option value="decimal">Decimal</option>
+              <option value="scientific">Scientific</option>
+              <option value="binary">Binary</option>
+              <option value="octal">Octal</option>
+              <option value="hex">Hexadecimal</option>
+            </select>
+          </label>
+          <button id="toggle" aria-controls="keypad">
+            <i data-lucide="grid-3x3"></i>Keypad<i data-lucide="chevron-down"></i>
+          </button>
+        </div>
+        <div id="keypad">
+          <div id="science"></div>
+          <div id="numbers"></div>
+        </div>
+      </section>
+      <aside class="panel" aria-label="Reference">
+        <nav aria-label="Reference sections">
+          <button data-tab="functions">Functions</button><button data-tab="constants">Constants</button
+          ><button data-tab="variables">Variables</button>
+          <button id="close-library" class="icon" aria-label="Close reference">
+            <i data-lucide="x"></i>
+          </button>
+        </nav>
+        <label class="search"
+          ><i data-lucide="search"></i
+          ><input
+            type="search"
+            id="search"
+            aria-label="Search reference"
+            autocomplete="off"
+            spellcheck="false"
+          /><kbd id="search-hint">⌘ K</kbd></label
+        >
+        <div id="catalog"></div>
+      </aside>
+    </main>
+    <footer class="wrap">
+      <span id="saved">Saved locally</span>
+      <button id="precision"></button>
+      <a href="https://github.com/io614/speedcrunch_web" target="_blank" rel="noopener noreferrer"
+        >GitHub<i data-lucide="arrow-up-right"></i
+      ></a>
+    </footer>
+    <dialog id="shortcuts">
+      <h2>
+        Keyboard shortcuts<button class="icon close" aria-label="Close"><i data-lucide="x"></i></button>
+      </h2>
+      <dl>
+        <dt>Calculate</dt>
+        <dd><kbd>Enter</kbd></dd>
+        <dt>Browse history</dt>
+        <dd><kbd>↑</kbd> <kbd>↓</kbd></dd>
+        <dt>Complete a name</dt>
+        <dd><kbd>Tab</kbd></dd>
+        <dt>Dismiss or clear input</dt>
+        <dd><kbd>Esc</kbd></dd>
+        <dt>Search reference</dt>
+        <dd><kbd class="mod">⌘</kbd> <kbd>K</kbd></dd>
+        <dt>Copy latest result</dt>
+        <dd><kbd class="mod">⌘</kbd> <kbd>Shift</kbd> <kbd>C</kbd></dd>
+      </dl>
+      <h3>Try an expression</h3>
+      <div id="examples"></div>
+    </dialog>
+    <dialog id="preferences">
+      <h2>
+        Settings<button class="icon close" aria-label="Close"><i data-lucide="x"></i></button>
+      </h2>
+      <label
+        >Significant digits<select id="digits">
+          <option>8</option>
+          <option>12</option>
+          <option>16</option>
+          <option>25</option>
+          <option>32</option>
+          <option>50</option>
+        </select></label
+      >
+      <label>Live results<input id="live" type="checkbox" /></label>
+      <label>Autocomplete<input id="autocomplete" type="checkbox" /></label>
+      <label>Start operators with ans<input id="continue" type="checkbox" /></label>
+      <button id="export"><i data-lucide="download"></i>Export history</button>
+      <button id="reset">Reset calculator data</button>
+    </dialog>
+    <dialog id="confirm">
+      <h2></h2>
+      <p></p>
+      <div class="actions"><button class="close">Cancel</button><button id="accept">Clear</button></div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>
